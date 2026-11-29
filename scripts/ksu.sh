@@ -165,5 +165,6 @@ if grep -q "THREAD_INFO_IN_TASK" "drivers/kernelsu/Kconfig" 2>/dev/null; then
     log "THREAD_INFO_IN_TASK required by this KernelSU Kconfig, added"
 fi
 
+bash "${SCRIPT_DIR}/nomount.sh" "$DEVICE"
 log "Fragment written: $FRAGMENT_FILE"
 cat "$FRAGMENT_FILE"
