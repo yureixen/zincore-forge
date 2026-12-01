@@ -36,6 +36,10 @@ For example: `VantomKernel-sweet-ksu-20261201-0917.zip`
 | Xiaomi Redmi Note 7 Pro ([violet](https://www.gsmarena.com/xiaomi_redmi_note_7_pro-9521.php)) | 4.14 | Android 13 – 17 |
 | Xiaomi Redmi Note 10 Pro/Pro Max ([sweet](https://www.gsmarena.com/xiaomi_redmi_note_10_pro-10662.php)) | 4.14 | Android 13 – 17 |
 
+## Release schedule
+
+New builds are released on the **1st of every month**. Each release rebuilds every supported device and variant from the latest kernel source. An emergency release may follow between cycles if the kernel source or build dependencies change significantly.
+
 ## Installation
 
 > [!CAUTION]
@@ -71,14 +75,10 @@ If you are using a Samsung device, you can jump to the [For Galaxy](#for-galaxy)
 1. Reboot to Download mode.
 2. Flash the stock `boot` and `dtbo` image: `heimdall flash --BOOT boot.img --DTBO dtbo.img`
 
-## Release schedule
-
-New builds are released on the **1st of every month**. Each release rebuilds every supported device and variant from the latest kernel source. An emergency release may follow between cycles if the kernel source or build dependencies change significantly.
-
 ## Credits
 
 - [Baka-SU](https://github.com/Baka-SU) for KernelSU on non-GKI kernels.
-- [Hadad](https://codeberg.org/hadad) for kernel source.
+- [Hadad](https://codeberg.org/hadad/android_kernel_xiaomi_onclite) for kernel source.
 - [JackA1ltman](https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd) for KernelSU hook script and SuSFS patches.
 - [LineageOS](https://github.com/LineageOS) for kernel sources.
 - [maxsteeel](https://github.com/maxsteeel/nomount) for NoMount.
