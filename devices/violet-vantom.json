@@ -15,6 +15,7 @@
     "ak3_repo": "https://github.com/yureixen/AnyKernel3.git",
     "ak3_branch": "violet",
 
+    "nomount": true,
     "variants": ["nsu", "ksu"]
   }
 }

@@ -198,6 +198,7 @@ jobs:
             kernel_src/${{ matrix.device }}-bakasu-version.txt
             kernel_src/${{ matrix.device }}-susfs-version.txt
             kernel_src/${{ matrix.device }}-bakasu-managers.txt
+            kernel_src/${{ matrix.device }}-nomount-version.txt
           if-no-files-found: error
 
   release:
@@ -229,6 +230,7 @@ jobs:
             BAKASU_UNIQUE=$(cat final/*-bakasu-version.txt 2>/dev/null | sort -u)
             SUSFS_UNIQUE=$(cat final/*-susfs-version.txt 2>/dev/null | sort -u)
             MANAGERS_UNIQUE=$(cat final/*-bakasu-managers.txt 2>/dev/null | sort -u)
+            NOMOUNT_UNIQUE=$(cat final/*-nomount-version.txt 2>/dev/null | sort -u)
 
             BAKASU_LINES=$(echo "$BAKASU_UNIQUE" | grep -c . || true)
             SUSFS_LINES=$(echo "$SUSFS_UNIQUE" | grep -c . || true)
@@ -243,6 +245,7 @@ jobs:
             [ -n "$BAKASU_UNIQUE" ] && echo "> BakaSU Version: $(echo "$BAKASU_UNIQUE" | head -1)"
             [ -n "$SUSFS_UNIQUE" ] && echo "> SuSFS Version: $(echo "$SUSFS_UNIQUE" | head -1)"
             [ -n "$MANAGERS_UNIQUE" ] && echo "> Supported Managers: $(echo "$MANAGERS_UNIQUE" | head -1)"
+            [ -n "$NOMOUNT_UNIQUE" ] && echo "> NoMount Version: $(echo "$NOMOUNT_UNIQUE" | head -1)"
             echo ""
             echo "> [!CAUTION]"
             echo "> - Always back up your boot image (and dtbo, if your device has one) before flashing!"

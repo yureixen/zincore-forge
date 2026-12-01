@@ -68,7 +68,7 @@ retry_fetch() {
     die "failed to fetch after $attempts attempts: $url"
 }
 
-# run a command up to <attempts> times, RETRY_DELAY seconds apart (default 5)
+# run a command up to <attempts> times, RETRY_DELAY seconds apart
 retry() {
     local attempts="$1"; shift
     local n=1
@@ -86,6 +86,17 @@ retry() {
 _clone_once() { rm -rf "$3"; git clone --quiet --depth 1 -b "$2" "$1" "$3"; }
 clone_with_retry() {
     retry 3 _clone_once "$1" "$2" "$3" || die "failed to clone $1 ($2) after 3 attempts"
+}
+
+# fetch one pinned commit into <dest>
+fetch_pinned() {
+    local url="$1" pin="$2" dest="$3"
+    rm -rf "$dest"
+    git init --quiet "$dest"
+    git -C "$dest" remote add origin "$url"
+    retry 3 git -C "$dest" fetch --quiet --depth 1 origin "$pin" || die "failed to fetch pin ${pin} from ${url}"
+    git -C "$dest" checkout --quiet FETCH_HEAD
+    [ "$(git -C "$dest" rev-parse HEAD)" = "$pin" ] || die "${url} is not at the pinned commit ${pin}, the pin must be a full 40-character SHA"
 }
 
 # kernel version preflight check
