@@ -10,9 +10,22 @@
 
 GitHub Actions build workflow for non-GKI kernels. It compiles the source maintained by teams like LineageOS and PixelOS with the AOSP Clang toolchain, keeping close to their own configuration so the kernel remains as stable and predictable as they made it.
 
-## Approach
+## Overview
 
-Built for those who want the stability of a stock kernel but still want root when they need it. The `ksu` build adds BakaSU and SuSFS on top, and nothing else, while the `nsu` build is the vanilla kernel.
+### What is it for?
+
+Built for those who want the stability of a stock kernel but still want root when they need it. The `ksu` build adds BakaSU, SuSFS and NoMount on top, and nothing else, while the `nsu` build is the vanilla kernel.
+
+### File naming
+
+`<kernel>-<device>-<variant>-<build date>.zip`
+
+For example: `VantomKernel-sweet-ksu-20261201-0917.zip`
+
+- **kernel:** the kernel name.
+- **device:** the codename of the device.
+- **variant:** `nsu` or `ksu`.
+- **build date:** when the kernel was compiled, in UTC.
 
 ## Compatibility
 
@@ -22,6 +35,10 @@ Built for those who want the stability of a stock kernel but still want root whe
 | Xiaomi Redmi 7/Y3 ([onclite](https://www.gsmarena.com/xiaomi_redmi_7-9498.php)) | 4.9 | Android 13 – 17 |
 | Xiaomi Redmi Note 7 Pro ([violet](https://www.gsmarena.com/xiaomi_redmi_note_7_pro-9521.php)) | 4.14 | Android 13 – 17 |
 | Xiaomi Redmi Note 10 Pro/Pro Max ([sweet](https://www.gsmarena.com/xiaomi_redmi_note_10_pro-10662.php)) | 4.14 | Android 13 – 17 |
+
+## Release schedule
+
+New builds are released on the **1st of every month**. Each release rebuilds every supported device and variant from the latest kernel source. An emergency release may follow between cycles if the kernel source or build dependencies change significantly.
 
 ## Installation
 
@@ -58,19 +75,15 @@ If you are using a Samsung device, you can jump to the [For Galaxy](#for-galaxy)
 1. Reboot to Download mode.
 2. Flash the stock `boot` and `dtbo` image: `heimdall flash --BOOT boot.img --DTBO dtbo.img`
 
-## Release schedule
-
-New builds are released on the **1st of every month**. Each release rebuilds every supported device and variant from the latest kernel source. An emergency release may follow between cycles if the kernel source or build dependencies change significantly.
-
 ## Credits
 
-- [aosp-onclite](https://github.com/aosp-onclite) for kernel source.
 - [Baka-SU](https://github.com/Baka-SU) for KernelSU on non-GKI kernels.
-- [Hadad](https://codeberg.org/hadad) for kernel source.
-- [JackA1ltman](https://github.com/JackA1ltman) for KernelSU hook script and SuSFS patches.
+- [Hadad](https://codeberg.org/hadad/android_kernel_xiaomi_onclite) for kernel source.
+- [JackA1ltman](https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd) for KernelSU hook script and SuSFS patches.
 - [LineageOS](https://github.com/LineageOS) for kernel sources.
+- [maxsteeel](https://github.com/maxsteeel/nomount) for NoMount.
 - [osm0sis](https://github.com/osm0sis/AnyKernel3) for AnyKernel3.
-- [Parbindar7](https://github.com/Parbindar7) for kernel source.
+- [Parbindar7](https://github.com/Parbindar7/android_kernel_samsung_universal9611) for kernel source.
 - [PixelOS](https://github.com/PixelOS-Devices) for kernel source.
 - [riarumoda](https://github.com/riarumoda/perf_neon-builder) for the inspiration.
 - [simonpunk](https://gitlab.com/simonpunk/susfs4ksu) for SuSFS.
