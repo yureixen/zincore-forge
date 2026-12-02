@@ -2,12 +2,12 @@
   "violet-vantom": {
     "codename": "violet",
     
-    "kernel_repo": "https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150.git",
-    "kernel_branch": "seventeen",
-    "defconfig": "violet_defconfig",
+    "kernel_repo": "https://github.com/Violet-Forge/Nemesis_kernel_violet",
+    "kernel_branch": "cnb",
+    "defconfig": "nemesis_defconfig",
     "kernel_version": "4.14",
     "arch": "arm64",
-    "kernel_name": "VantomKernel",
+    "kernel_name": "bbrjrifat",
 
     "clang_version": "r563880c",
     "clang_branch": "android16-qpr2-release",
