@@ -81,8 +81,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential bc cpio flex bison libssl-dev \
-            libelf-dev dwarves zip curl git python3 rsync jq ccache
+          sudo apt-get install -y build-essential bc cpio flex bison libssl-dev
 
       - name: Read device config
         id: devcfg
@@ -107,14 +106,6 @@ jobs:
         with:
           path: kernel_src/toolchain/clang-${{ steps.devcfg.outputs.clang_version }}
           key: toolchain-clang-${{ steps.devcfg.outputs.clang_version }}
-
-      # Persists ccache's object cache across CI runs
-      - name: Set up ccache
-        uses: hendrikmuhs/ccache-action@f09c25b45002a07be2955cbe52e8cee55643f89d  # v1.2.24
-        with:
-          key: ccache-${{ matrix.device }}-${{ matrix.variant }}
-          max-size: 2G
-          create-symlink: false
 
       - name: Stage builder files into kernel source
         run: |
