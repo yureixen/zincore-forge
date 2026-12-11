@@ -72,25 +72,13 @@ fi
 # Save final .config as a debug artifact
 cp "${OUT_DIR}/.config" "${WORKDIR}/${DEVICE}-${VARIANT}-config"
 
-# ccache
-if command -v ccache >/dev/null 2>&1; then
-    export CCACHE_DIR="${CCACHE_DIR:-${HOME}/.ccache}"
-    export CCACHE_MAXSIZE="${CCACHE_MAXSIZE:-2G}"
-    export CCACHE_COMPRESS=1
-    log "ccache enabled — dir: $CCACHE_DIR, max size: $CCACHE_MAXSIZE"
-    CC_WRAPPED="ccache clang"
-else
-    warn "ccache not found on PATH — building without a compiler cache"
-    CC_WRAPPED="clang"
-fi
-
 # KCFLAGS: legacy-kernel / modern-clang compatibility shims
 # -Wno-error=incompatible-function-pointer-types: required on onclite (4.9) for BakaSU's selinux_hide setprocattr; do not remove.
 export KCFLAGS="-O2 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=incompatible-function-pointer-types"
 
 BUILD_LOG="${WORKDIR}/${DEVICE}-${VARIANT}-build.log"
 log "Compiling (log: $BUILD_LOG)"
-make -j"$(nproc)" O="$OUT_DIR" ARCH="$KERNEL_ARCH" CC="$CC_WRAPPED" $LLVM_TOOLS KCFLAGS="$KCFLAGS" 2>&1 | tee "$BUILD_LOG"
+make -j"$(nproc)" O="$OUT_DIR" ARCH="$KERNEL_ARCH" CC=clang $LLVM_TOOLS KCFLAGS="$KCFLAGS" 2>&1 | tee "$BUILD_LOG"
 
 # Fail loudly if the kernel image was never produced, even if make "succeeded"
 IMAGE_PATH="${OUT_DIR}/arch/${KERNEL_ARCH}/boot/Image.gz-dtb"
