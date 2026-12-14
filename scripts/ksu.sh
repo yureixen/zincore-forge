@@ -141,17 +141,19 @@ if [ "$UNSTATIC_APPLIED" -lt "$UNSTATIC_TOTAL" ]; then
 fi
 
 # Config fragment (merged into out/.config by compile.sh)
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SUS_PATH"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SUS_MOUNT"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SUS_KSTAT"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SPOOF_UNAME"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_ENABLE_LOG"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_OPEN_REDIRECT"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SUS_MAP"
+cat >> "$FRAGMENT_FILE" <<'EOF'
+-e CONFIG_KSU
+-e CONFIG_KSU_SUSFS
+-e CONFIG_KSU_SUSFS_SUS_PATH
+-e CONFIG_KSU_SUSFS_SUS_MOUNT
+-e CONFIG_KSU_SUSFS_SUS_KSTAT
+-e CONFIG_KSU_SUSFS_SPOOF_UNAME
+-e CONFIG_KSU_SUSFS_ENABLE_LOG
+-e CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS
+-e CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG
+-e CONFIG_KSU_SUSFS_OPEN_REDIRECT
+-e CONFIG_KSU_SUSFS_SUS_MAP
+EOF
 
 # THREAD_INFO_IN_TASK is conditionally required
 if grep -q "THREAD_INFO_IN_TASK" "drivers/kernelsu/Kconfig" 2>/dev/null; then
@@ -159,6 +161,5 @@ if grep -q "THREAD_INFO_IN_TASK" "drivers/kernelsu/Kconfig" 2>/dev/null; then
     log "THREAD_INFO_IN_TASK required by this KernelSU Kconfig, added"
 fi
 
-bash "${SCRIPT_DIR}/nomount.sh" "$DEVICE"
 log "Fragment written: $FRAGMENT_FILE"
 cat "$FRAGMENT_FILE"
