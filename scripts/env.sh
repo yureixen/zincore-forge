@@ -42,8 +42,8 @@ else
     mkdir -p "$CLANG_DIR"
     ARCHIVE_URL="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/${CLANG_BRANCH}/clang-${CLANG_VERSION}.tar.gz"
 
-    # retry_fetch (common.sh): survives transient network blips
-    retry_fetch "$ARCHIVE_URL" "/tmp/clang-${CLANG_VERSION}.tar.gz"
+    retry 3 curl -fsSL --connect-timeout 15 "$ARCHIVE_URL" -o "/tmp/clang-${CLANG_VERSION}.tar.gz" \
+        || die "failed to fetch clang-${CLANG_VERSION} after 3 attempts: ${ARCHIVE_URL}"
 
     tar -xzf "/tmp/clang-${CLANG_VERSION}.tar.gz" -C "$CLANG_DIR"
     rm -f "/tmp/clang-${CLANG_VERSION}.tar.gz"
