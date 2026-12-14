@@ -51,7 +51,7 @@ export LOCALVERSION=
 ./scripts/config --file "${OUT_DIR}/.config" --disable CONFIG_LOCALVERSION_AUTO
 ./scripts/config --file "${OUT_DIR}/.config" --disable CONFIG_LOCALVERSION_SHA
 
-# Merge config fragments written by variant.sh into out/.config
+# Merge config fragments written by ksu.sh and nomount.sh into out/.config
 FRAGMENT_DIR="zincore_fragments"
 if [ -d "$FRAGMENT_DIR" ]; then
     for FRAGMENT in "$FRAGMENT_DIR"/*.config; do
