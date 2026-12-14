@@ -16,27 +16,13 @@ die()  { echo "✗ $*" >&2; exit 1; }
 
 # device JSON field reader
 read_field() {
-    local field="$1"
-
     : "${DEVICE:?read_field: DEVICE is not set}"
     : "${DEVICE_JSON:?read_field: DEVICE_JSON is not set}"
+    [[ -f "$DEVICE_JSON" ]] || die "read_field: device config not found at $DEVICE_JSON"
 
-    if [[ ! -f "$DEVICE_JSON" ]]; then
-        die "read_field: device config not found at $DEVICE_JSON"
-    fi
-
-    python3 -c "
-import json, sys
-try:
-    d = json.load(open('$DEVICE_JSON'))['$DEVICE']
-except FileNotFoundError:
-    sys.exit('read_field: $DEVICE_JSON not found')
-except KeyError:
-    sys.exit(\"read_field: device '$DEVICE' not found in $DEVICE_JSON\")
-except json.JSONDecodeError as e:
-    sys.exit(f'read_field: invalid JSON in $DEVICE_JSON: {e}')
-print(d.get('$field', ''))
-"
+    jq -e --arg d "$DEVICE" 'has($d)' "$DEVICE_JSON" >/dev/null \
+        || die "read_field: device '$DEVICE' not found in $DEVICE_JSON, or the file is not valid JSON"
+    jq -r --arg d "$DEVICE" --arg f "$1" '.[$d][$f] // empty' "$DEVICE_JSON"
 }
 
 # config fragment writer
@@ -47,28 +33,7 @@ fragment_add() {
     echo "$directive" >> "$fragment_file"
 }
 
-# resilient fetch
-retry_fetch() {
-    local url="$1"
-    local out="$2"
-    local attempts="${3:-3}"
-    local n=1
-
-    while (( n <= attempts )); do
-        if curl -fsSL --connect-timeout 15 "$url" -o "$out"; then
-            return 0
-        fi
-        warn "fetch failed (attempt $n/$attempts): $url"
-        n=$((n + 1))
-        if (( n <= attempts )); then
-            sleep 5
-        fi
-    done
-
-    die "failed to fetch after $attempts attempts: $url"
-}
-
-# run a command up to <attempts> times, RETRY_DELAY seconds apart
+# run a command up to <attempts> times, 5 seconds apart
 retry() {
     local attempts="$1"; shift
     local n=1
@@ -78,7 +43,7 @@ retry() {
         fi
         warn "attempt ${n}/${attempts} failed: $*"
         n=$((n + 1))
-        sleep "${RETRY_DELAY:-5}"
+        sleep 5
     done
 }
 
