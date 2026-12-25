@@ -72,9 +72,8 @@ fi
 # Save final .config as a debug artifact
 cp "${OUT_DIR}/.config" "${WORKDIR}/${DEVICE}-${VARIANT}-config"
 
-# KCFLAGS: legacy-kernel / modern-clang compatibility shims
-# -Wno-error=incompatible-function-pointer-types: required on onclite (4.9) for BakaSU's selinux_hide setprocattr; do not remove.
-export KCFLAGS="-O2 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=incompatible-function-pointer-types"
+# -Wno-error=default-const-init-*: new clang (r596125+) on legacy kernels: -Wno-error=implicit-enum-enum-cast: qcacld ce_main.c A_STATUS/QDF_STATUS
+export KCFLAGS="-O2 -Wno-error=implicit-function-declaration -Wno-error=implicit-int -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=incompatible-function-pointer-types -Wno-error=default-const-init-var-unsafe -Wno-error=default-const-init-field-unsafe -Wno-error=implicit-enum-enum-cast"
 
 BUILD_LOG="${WORKDIR}/${DEVICE}-${VARIANT}-build.log"
 log "Compiling (log: $BUILD_LOG)"
