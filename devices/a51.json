@@ -16,8 +16,8 @@
     "dtb_cfg": "build_kernel/configs/dtb/exynos9611.cfg",
     "dtb_dir": "arch/arm64/boot/dts/exynos",
 
-    "clang_version": "r563880c",
-    "clang_branch": "android16-qpr2-release",
+    "clang_version": "r596125",
+    "clang_branch": "android17-qpr2-release",
 
     "ak3_repo": "https://github.com/yureixen/AnyKernel3.git",
     "ak3_branch": "a51",
