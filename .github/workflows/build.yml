@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       device:
-        description: "Device to build. Leave EMPTY to build ALL devices."
+        description: "Device(s) to build, space or comma separated (e.g. onclite-perf violet-perf). Leave empty to build all devices."
         required: false
         type: string
         default: ""
@@ -36,35 +36,42 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           CREATE_RELEASE: ${{ inputs.create_release }}
         run: |
-          if [ "$EVENT_NAME" = "schedule" ] || [ -z "$DEVICE_INPUT" ]; then
-            echo "→ Building ALL devices (event=$EVENT_NAME, device input='$DEVICE_INPUT')"
-            mapfile -t FILES < <(ls devices/*.json)
+          set -euo pipefail
+
+          FILES=()
+          if [ "$EVENT_NAME" = "schedule" ] || [ -z "${DEVICE_INPUT//[[:space:],]/}" ]; then
+            FILES=(devices/*.json)
+            echo "→ Building ALL devices"
           else
-            DEVICE_JSON="devices/${DEVICE_INPUT}.json"
-            if [ ! -f "$DEVICE_JSON" ]; then
-              echo "::error::Device '$DEVICE_INPUT' not found. Available: $(ls devices/*.json | xargs -n1 basename | sed 's/\.json//' | tr '\n' ' ')"
-              exit 1
-            fi
-            FILES=("$DEVICE_JSON")
-            echo "→ Building single device: $DEVICE_INPUT"
+            read -ra DEVICES <<< "${DEVICE_INPUT//,/ }"
+            for d in "${DEVICES[@]}"; do
+              [[ "$d" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "::error::Invalid device name '$d'"; exit 1; }
+              [ -f "devices/${d}.json" ] || {
+                echo "::error::Device '$d' not found. Available: $(basename -s .json devices/*.json | tr '\n' ' ')"
+                exit 1
+              }
+              FILES+=("devices/${d}.json")
+            done
+            echo "→ Building selected devices: ${DEVICES[*]}"
           fi
 
-          INCLUDE="[]"
-          for f in "${FILES[@]}"; do
-            DEVICE_KEY=$(jq -r 'keys[0]' "$f")
-            ENTRY=$(jq -c --arg d "$DEVICE_KEY" '[.[$d].variants[] | {device: $d, variant: .}]' "$f")
-            INCLUDE=$(jq -c -n --argjson a "$INCLUDE" --argjson b "$ENTRY" '$a + $b')
-          done
-
-          MATRIX=$(jq -c -n --argjson inc "$INCLUDE" '{include: $inc}')
-          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
-          echo "→ Matrix: $MATRIX"
+          # One matrix entry per (device, variant); `unique` drops duplicates if a device is listed twice
+          MATRIX=$(jq -c -s '
+            {include: [.[] | to_entries[] | .key as $d | .value.variants[] | {device: $d, variant: .}] | unique}
+          ' "${FILES[@]}")
+          jq -e '.include | length > 0' <<< "$MATRIX" >/dev/null || { echo "::error::Empty build matrix"; exit 1; }
 
           if [ "$EVENT_NAME" = "schedule" ]; then
-            echo "do_release=true" >> "$GITHUB_OUTPUT"
+            DO_RELEASE=true
           else
-            echo "do_release=$CREATE_RELEASE" >> "$GITHUB_OUTPUT"
+            DO_RELEASE="$CREATE_RELEASE"
           fi
+
+          echo "→ Matrix: $MATRIX"
+          {
+            echo "matrix=$MATRIX"
+            echo "do_release=$DO_RELEASE"
+          } >> "$GITHUB_OUTPUT"
 
   build:
     needs: set-matrix
