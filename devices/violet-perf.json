@@ -9,8 +9,8 @@
     "arch": "arm64",
     "kernel_name": "perf",
 
-    "clang_version": "r563880c",
-    "clang_branch": "android16-qpr2-release",
+    "clang_version": "r596125",
+    "clang_branch": "android17-qpr2-release",
 
     "ak3_repo": "https://github.com/yureixen/AnyKernel3.git",
     "ak3_branch": "violet",

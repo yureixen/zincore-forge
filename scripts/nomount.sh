@@ -17,19 +17,12 @@ fi
 : "${NOMOUNT_REPO_PIN:?NOMOUNT_REPO_PIN not set — source config.env first}"
 
 WORKDIR="$(pwd)"
+# setup.sh works on <kernel root>/NoMount itself, so the pinned clone must live at this exact path
 NM_SRC="${WORKDIR}/NoMount"
 
 log "Fetching NoMount (pinned to ${NOMOUNT_REPO_PIN})"
 fetch_pinned "$NOMOUNT_REPO_URL" "$NOMOUNT_REPO_PIN" "$NM_SRC"
 bash "${NM_SRC}/kernel/setup.sh" "$NOMOUNT_REPO_PIN"
-
-# NoMount picks its inode API by LINUX_VERSION_CODE
-KERNEL_VERSION=$(read_field kernel_version)
-if [ "$(printf '%s\n' 4.11 "$KERNEL_VERSION" | sort -V | head -1)" != "4.11" ] \
-   && grep -qE 'int \(\*getattr\) ?\(const struct path \*' include/linux/fs.h; then
-    sed -i 's/KERNEL_VERSION(4, 11, 0)/KERNEL_VERSION(4, 9, 0)/g' "${NM_SRC}/kernel/src/nomount.c"
-    log "Kernel $KERNEL_VERSION has the statx backport, NoMount API guards adjusted"
-fi
 
 [ -L fs/nomount ] || die "fs/nomount symlink missing after NoMount setup"
 grep -q 'obj-$(CONFIG_NOMOUNT) += nomount/' fs/Makefile || die "NoMount line missing from fs/Makefile"

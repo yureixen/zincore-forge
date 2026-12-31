@@ -22,16 +22,10 @@ SUSFS_SRC="${WORKDIR}/.zincore_deps/susfs"
 mkdir -p "$(dirname "$KSU_SRC")"
 
 log "Cloning BakaSU (pinned to ${KSU_REPO_PIN})"
-git init --quiet "$KSU_SRC"
-git -C "$KSU_SRC" remote add origin "$KSU_REPO_URL"
-retry 3 git -C "$KSU_SRC" fetch --quiet --depth 1 origin "$KSU_REPO_PIN" || die "failed to fetch BakaSU pin ${KSU_REPO_PIN} from ${KSU_REPO_URL}"
-git -C "$KSU_SRC" checkout --quiet FETCH_HEAD
+fetch_pinned "$KSU_REPO_URL" "$KSU_REPO_PIN" "$KSU_SRC"
 
-log "Cloning SuSFS source (JackA1ltman, pinned to ${SUSFS_REPO_PIN})"
-git init --quiet "$SUSFS_SRC"
-git -C "$SUSFS_SRC" remote add origin "$SUSFS_REPO_URL"
-retry 3 git -C "$SUSFS_SRC" fetch --quiet --depth 1 origin "$SUSFS_REPO_PIN" || die "failed to fetch SuSFS pin ${SUSFS_REPO_PIN} from ${SUSFS_REPO_URL}"
-git -C "$SUSFS_SRC" checkout --quiet FETCH_HEAD
+log "Cloning SuSFS source (pinned to ${SUSFS_REPO_PIN})"
+fetch_pinned "$SUSFS_REPO_URL" "$SUSFS_REPO_PIN" "$SUSFS_SRC"
 
 FRAGMENT_DIR="zincore_fragments"
 FRAGMENT_FILE="${FRAGMENT_DIR}/kernelsu.config"
@@ -147,17 +141,19 @@ if [ "$UNSTATIC_APPLIED" -lt "$UNSTATIC_TOTAL" ]; then
 fi
 
 # Config fragment (merged into out/.config by compile.sh)
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SUS_PATH"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SUS_MOUNT"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SUS_KSTAT"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SPOOF_UNAME"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_ENABLE_LOG"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_OPEN_REDIRECT"
-fragment_add "$FRAGMENT_FILE" "-e CONFIG_KSU_SUSFS_SUS_MAP"
+cat >> "$FRAGMENT_FILE" <<'EOF'
+-e CONFIG_KSU
+-e CONFIG_KSU_SUSFS
+-e CONFIG_KSU_SUSFS_SUS_PATH
+-e CONFIG_KSU_SUSFS_SUS_MOUNT
+-e CONFIG_KSU_SUSFS_SUS_KSTAT
+-e CONFIG_KSU_SUSFS_SPOOF_UNAME
+-e CONFIG_KSU_SUSFS_ENABLE_LOG
+-e CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS
+-e CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG
+-e CONFIG_KSU_SUSFS_OPEN_REDIRECT
+-e CONFIG_KSU_SUSFS_SUS_MAP
+EOF
 
 # THREAD_INFO_IN_TASK is conditionally required
 if grep -q "THREAD_INFO_IN_TASK" "drivers/kernelsu/Kconfig" 2>/dev/null; then
@@ -165,6 +161,5 @@ if grep -q "THREAD_INFO_IN_TASK" "drivers/kernelsu/Kconfig" 2>/dev/null; then
     log "THREAD_INFO_IN_TASK required by this KernelSU Kconfig, added"
 fi
 
-bash "${SCRIPT_DIR}/nomount.sh" "$DEVICE"
 log "Fragment written: $FRAGMENT_FILE"
 cat "$FRAGMENT_FILE"
