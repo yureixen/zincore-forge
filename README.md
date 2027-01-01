@@ -12,28 +12,23 @@ GitHub Actions build workflow for non-GKI kernels. It compiles the source mainta
 
 ## Overview
 
-### What is it for?
-
 Built for those who want the stability of a stock kernel but still want root when they need it. The `ksu` build adds BakaSU, SuSFS and NoMount on top, and nothing else, while the `nsu` build is the vanilla kernel.
 
-### File naming
+## Features
 
-`<kernel>-<device>-<variant>-<build date>.zip`
-
-For example: `VantomKernel-sweet-ksu-20261201-0917.zip`
-
-- **kernel:** the kernel name.
-- **device:** the codename of the device.
-- **variant:** `nsu` or `ksu`.
-- **build date:** when the kernel was compiled, in UTC.
+| Extras | What it does | nsu | ksu |
+| --- | --- | --- | --- |
+| BakaSU | A KernelSU based root solution for Android | ❌ | ✅ |
+| SuSFS | An addon root hiding service for KernelSU | ❌ | ✅ |
+| NoMount | A VFS path redirection framework for Android kernels | ❌ | ✅ |
 
 ## Compatibility
 
 | Supported devices | Kernel version | Supported Android versions |
 | :--- | :---: | :---: |
 | Samsung Galaxy A51 4G ([a51](https://www.gsmarena.com/samsung_galaxy_a51-9963.php)) | 4.14 | Android 13 – 17 |
-| Xiaomi Redmi 7/Y3 ([onclite](https://www.gsmarena.com/xiaomi_redmi_7-9498.php)) | 4.9 | Android 13 – 17 |
-| Xiaomi Redmi Note 7 Pro ([violet](https://www.gsmarena.com/xiaomi_redmi_note_7_pro-9521.php)) | 4.14 | Android 13 – 17 |
+| Xiaomi Redmi 7/Y3 ([onclite](https://www.gsmarena.com/xiaomi_redmi_7-9498.php)) | 4.9 | Android 14 – 17 |
+| Xiaomi Redmi Note 7 Pro ([violet](https://www.gsmarena.com/xiaomi_redmi_note_7_pro-9521.php)) | 4.14 | Android 15 – 17 |
 | Xiaomi Redmi Note 10 Pro/Pro Max ([sweet](https://www.gsmarena.com/xiaomi_redmi_note_10_pro-10662.php)) | 4.14 | Android 13 – 17 |
 
 ## Release schedule
@@ -44,6 +39,14 @@ New builds are released on the **1st of every month**. Each release rebuilds eve
 
 > [!CAUTION]
 > Your warranty is now void. I am not responsible for bricked devices or dead SD cards. Please do some research if you have any concerns about the features this builder includes in its kernels before flashing them! YOU are choosing to make these modifications, and if you point the finger at me for messing up your device, I will laugh at you.
+
+> [!NOTE]
+> **File naming:** `<kernel>-<device>-<variant>-<build date>.zip`, for example `VantomKernel-sweet-ksu-20261201-0917.zip`
+>
+> - **kernel:** the kernel name.
+> - **device:** the codename of the device.
+> - **variant:** `nsu` or `ksu`.
+> - **build date:** when the kernel was compiled, in UTC.
 
 > [!IMPORTANT]
 > Back up your current `boot` (and `dtbo`, if your device has one) partitions.
