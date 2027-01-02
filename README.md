@@ -16,8 +16,8 @@ Built for those who want the stability of a stock kernel but still want root whe
 
 ## Features
 
-| Extras | What it does | nsu | ksu |
-| --- | --- | --- | --- |
+| Extras | What it does | `nsu` | `ksu` |
+| :--- | :--- | :---: | :---: |
 | BakaSU | A KernelSU based root solution for Android | ❌ | ✅ |
 | SuSFS | An addon root hiding service for KernelSU | ❌ | ✅ |
 | NoMount | A VFS path redirection framework for Android kernels | ❌ | ✅ |
@@ -87,7 +87,7 @@ If you are using a Samsung device, you can jump to the [For Galaxy](#for-galaxy)
 - [maxsteeel](https://github.com/maxsteeel/nomount) for NoMount.
 - [osm0sis](https://github.com/osm0sis/AnyKernel3) for AnyKernel3.
 - [Parbindar7](https://github.com/Parbindar7/android_kernel_samsung_universal9611) for kernel source.
-- [PixelOS](https://github.com/PixelOS-Devices) for kernel source.
+- [PixelOS](https://github.com/PixelOS-Devices) for kernel sources.
 - [riarumoda](https://github.com/riarumoda/perf_neon-builder) for the inspiration.
 - [simonpunk](https://gitlab.com/simonpunk/susfs4ksu) for SuSFS.
 - [tiann](https://github.com/tiann/KernelSU) for the original KernelSU.
